@@ -1,15 +1,14 @@
 from flask import Flask, redirect, url_for
 from flask_login import LoginManager
-from database import db
-from config import DB_USER, DB_PASSWORD, DB_HOST, DB_NAME, SECRET_KEY
+from database import db, supabase
+from config import SECRET_KEY
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = SECRET_KEY
-app.config["SQLALCHEMY_DATABASE_URI"] = (
-    f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}/{DB_NAME}"
-)
+# Configuración de SQLAlchemy conectada a Supabase PostgreSQL
+from config import DATABASE_URL, SUPABASE_URL, SUPABASE_KEY
+app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
 db.init_app(app)
 
 login_manager = LoginManager()
