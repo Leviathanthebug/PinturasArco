@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SysERP{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card" style="--stat-color: #00d4ff">
+    <div class="stat-icon">💰</div>
+    <div class="stat-label">Ingresos Totales</div>
+    <div class="stat-value mono">L.{{ "%.0f"|format(ingresos_total) }}</div>
+    <div class="stat-sub">L.{{ "%.0f"|format(ingresos_mes) }} este mes</div>
+  </div>
+  <div class="stat-card" style="--stat-color: #7c3aed">
+    <div class="stat-icon">🛒</div>
+    <div class="stat-label">Total Ventas</div>
+    <div class="stat-value mono">{{ total_ventas }}</div>
+    <div class="stat-sub">{{ ventas_mes }} este mes</div>
+  </div>
+  <div class="stat-card" style="--stat-color: #10b981">
+    <div class="stat-icon">📦</div>
+    <div class="stat-label">Productos</div>
+    <div class="stat-value mono">{{ total_productos }}</div>
+    <div class="stat-sub">en inventario</div>
+  </div>
+  <div class="stat-card" style="--stat-color: #f59e0b">
+    <div class="stat-icon">👥</div>
+    <div class="stat-label">Clientes</div>
+    <div class="stat-value mono">{{ total_clientes }}</div>
+    <div class="stat-sub">registrados</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Ventas recientes -->
+  <div class="card">
+    <div class="section-header">
+      <span class="section-title">Ventas Recientes</span>
+      <a href="{{ url_for('ventas.ventas') }}" class="btn btn-secondary btn-sm">Ver todas</a>
+    </div>
+    {% if ventas_recientes %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          {% for v in ventas_recientes %}
+          <tr>
+            <td><a href="{{ url_for('ventas.detalle_venta', id=v.id) }}" style="color:var(--accent);text-decoration:none;">#{{ v.id }}</a></td>
+            <td>{{ v.cliente.nombre if v.cliente else "—" }}</td>
+            <td style="color:var(--text-secondary); font-size:0.8rem;">{{ v.fecha.strftime("%d/%m %H:%M") }}</td>
+            <td class="mono" style="color:var(--accent3);">L.{{ "%.2f"|format(v.total) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">📋<p>Sin ventas aún</p></div>
+    {% endif %}
+  </div>
+
+  <!-- Alertas de stock -->
+  <div class="card">
+    <div class="section-header">
+      <span class="section-title">⚠️ Stock Bajo</span>
+      <a href="{{ url_for('inventario.productos') }}" class="btn btn-secondary btn-sm">Ver inventario</a>
+    </div>
+    {% if productos_bajo_stock %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Producto</th><th>Stock</th><th>Mínimo</th></tr>
+        </thead>
+        <tbody>
+          {% for p in productos_bajo_stock %}
+          <tr>
+            <td>{{ p.nombre }}</td>
+            <td class="mono {% if p.stock == 0 %}stock-out{% else %}stock-low{% endif %}">{{ p.stock }}</td>
+            <td class="mono" style="color:var(--text-secondary);">{{ p.stock_minimo }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">✅<p>Todo el stock está OK</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div style="margin-top: 24px;">
+  <div class="section-title" style="margin-bottom:16px;">Acciones rápidas</div>
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="{{ url_for('ventas.nueva_venta') }}" class="btn btn-primary">🛒 Nueva Venta</a>
+    <a href="{{ url_for('inventario.nuevo_producto') }}" class="btn btn-secondary">📦 Agregar Producto</a>
+    <a href="{{ url_for('clientes.nuevo_cliente') }}" class="btn btn-secondary">👤 Nuevo Cliente</a>
+  </div>
+</div>
+{% endblock %}

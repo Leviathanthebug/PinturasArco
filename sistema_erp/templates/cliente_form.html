@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if cliente %}Editar{% else %}Nuevo{% endif %} Cliente - SysERP{% endblock %}
+{% block page_title %}{% if cliente %}Editar Cliente{% else %}Nuevo Cliente{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px;">
+  <div class="card">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Nombre completo *</label>
+        <input type="text" name="nombre" class="form-control" required placeholder="Nombre del cliente" value="{{ cliente.nombre if cliente else '' }}">
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input type="text" name="telefono" class="form-control" placeholder="Ej: 9999-9999" value="{{ cliente.telefono if cliente else '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="correo@ejemplo.com" value="{{ cliente.email if cliente else '' }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dirección</label>
+        <textarea name="direccion" class="form-control" rows="3" placeholder="Dirección del cliente">{{ cliente.direccion if cliente else '' }}</textarea>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button type="submit" class="btn btn-primary">
+          {% if cliente %}💾 Guardar{% else %}➕ Registrar cliente{% endif %}
+        </button>
+        <a href="{{ url_for('clientes.clientes') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

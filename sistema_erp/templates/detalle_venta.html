@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Venta #{{ venta.id }} - SysERP{% endblock %}
+{% block page_title %}Detalle de Venta{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px;">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:1.4rem; font-weight:700; color:var(--accent);">Venta #{{ venta.id }}</div>
+        <div style="color:var(--text-secondary); font-size:0.85rem; margin-top:4px;">{{ venta.fecha.strftime("%d de %B %Y, %H:%M") }}</div>
+      </div>
+      <span class="badge badge-success" style="font-size:0.8rem; padding:6px 14px;">{{ venta.estado }}</span>
+    </div>
+
+    {% if venta.cliente %}
+    <div style="margin-bottom:20px; padding:14px; background:rgba(255,255,255,0.03); border-radius:8px;">
+      <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-secondary); margin-bottom:6px;">Cliente</div>
+      <div style="font-weight:600;">{{ venta.cliente.nombre }}</div>
+      {% if venta.cliente.telefono %}<div style="color:var(--text-secondary); font-size:0.85rem;">📞 {{ venta.cliente.telefono }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    <div style="margin-bottom:20px;">
+      <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-secondary); margin-bottom:12px;">Productos</div>
+      {% for d in venta.detalles %}
+      <div class="venta-item">
+        <div>
+          <div style="font-weight:600;">{{ d.producto.nombre }}</div>
+          <div style="color:var(--text-secondary); font-size:0.78rem;">{{ d.cantidad }} × L.{{ "%.2f"|format(d.precio) }}</div>
+        </div>
+        <div class="mono" style="color:var(--accent3); font-weight:600;">L.{{ "%.2f"|format(d.subtotal) }}</div>
+      </div>
+      {% endfor %}
+      <div class="venta-total">
+        <span>TOTAL</span>
+        <span>L.{{ "%.2f"|format(venta.total) }}</span>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:12px;">
+      <a href="{{ url_for('ventas.ventas') }}" class="btn btn-secondary">← Volver</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

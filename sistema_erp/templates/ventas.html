@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Ventas - SysERP{% endblock %}
+{% block page_title %}Ventas{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('ventas.nueva_venta') }}" class="btn btn-primary btn-sm">+ Nueva Venta</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Historial de Ventas</h2>
+</div>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Productos</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% if ventas %}
+        {% for v in ventas %}
+        <tr>
+          <td class="mono" style="color:var(--accent);">#{{ v.id }}</td>
+          <td style="font-weight:600;">{{ v.cliente.nombre if v.cliente else "—" }}</td>
+          <td style="color:var(--text-secondary); font-size:0.8rem;">{{ v.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td class="mono" style="color:var(--text-secondary);">{{ v.detalles|length }} item(s)</td>
+          <td class="mono" style="color:var(--accent3); font-weight:700;">L.{{ "%.2f"|format(v.total) }}</td>
+          <td><span class="badge badge-success">{{ v.estado }}</span></td>
+          <td>
+            <a href="{{ url_for('ventas.detalle_venta', id=v.id) }}" class="btn btn-secondary btn-sm">👁️ Ver</a>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="7"><div class="empty-state">🛒<p>No hay ventas registradas</p></div></td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

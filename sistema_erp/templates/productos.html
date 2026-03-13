@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Inventario - SysERP{% endblock %}
+{% block page_title %}Inventario{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('inventario.nuevo_producto') }}" class="btn btn-primary btn-sm">+ Nuevo Producto</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Productos</h2>
+  <form method="GET" style="display:flex; gap:10px; align-items:center;">
+    <div class="search-box">
+      <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+      <input type="text" name="q" placeholder="Buscar producto..." value="{{ query }}">
+    </div>
+    {% if categorias %}
+    <select name="categoria" class="form-control" style="width:auto;">
+      <option value="">Todas las categorías</option>
+      {% for cat in categorias %}
+      <option value="{{ cat }}">{{ cat }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+  </form>
+</div>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th><th>Nombre</th><th>Categoría</th>
+        <th>Precio Compra</th><th>Precio Venta</th><th>Stock</th><th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if productos %}
+        {% for p in productos %}
+        <tr>
+          <td class="mono" style="color:var(--text-secondary); font-size:0.8rem;">{{ p.codigo or "—" }}</td>
+          <td style="font-weight:600;">{{ p.nombre }}</td>
+          <td>{% if p.categoria %}<span class="badge badge-info">{{ p.categoria }}</span>{% else %}—{% endif %}</td>
+          <td class="mono">L.{{ "%.2f"|format(p.precio_compra) }}</td>
+          <td class="mono" style="color:var(--accent3); font-weight:600;">L.{{ "%.2f"|format(p.precio_venta) }}</td>
+          <td class="mono {% if p.stock == 0 %}stock-out{% elif p.stock <= p.stock_minimo %}stock-low{% else %}stock-ok{% endif %}">
+            {{ p.stock }}
+            {% if p.stock <= p.stock_minimo %}<span style="font-size:0.7rem;"> ⚠️</span>{% endif %}
+          </td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <a href="{{ url_for('inventario.editar_producto', id=p.id) }}" class="btn btn-secondary btn-sm">✏️ Editar</a>
+              <form method="POST" action="{{ url_for('inventario.eliminar_producto', id=p.id) }}" onsubmit="return confirm('¿Eliminar este producto?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="7"><div class="empty-state">📦<p>No se encontraron productos</p></div></td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

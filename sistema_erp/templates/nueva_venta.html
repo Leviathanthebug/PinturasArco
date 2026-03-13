@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Nueva Venta - SysERP{% endblock %}
+{% block page_title %}Nueva Venta{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px;">
+  <form method="POST" id="ventaForm">
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px;">👤 Cliente (opcional)</div>
+        <div class="form-group">
+          <label class="form-label">Seleccionar cliente</label>
+          <select name="cliente_id" class="form-control">
+            <option value="">— Sin cliente —</option>
+            {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="card" id="resumenCard">
+        <div class="section-title" style="margin-bottom:16px;">💰 Resumen</div>
+        <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">Items agregados: <span id="itemCount" class="mono" style="color:var(--text-primary);">0</span></div>
+        <div class="venta-total">
+          <span>Total:</span>
+          <span id="totalDisplay" class="mono">L. 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">📦 Productos</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="agregarItem()">+ Agregar producto</button>
+      </div>
+
+      <div id="itemsContainer">
+        <!-- Items dinámicos aquí -->
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button type="submit" class="btn btn-success" id="btnRegistrar" disabled>✅ Registrar Venta</button>
+        <a href="{{ url_for('ventas.ventas') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+const productos = {{ productos | tojson }};
+const productoMap = {};
+productos.forEach(p => { productoMap[p.id] = p; });
+
+let itemCount = 0;
+
+function agregarItem() {
+  itemCount++;
+  const div = document.createElement('div');
+  div.className = 'venta-item';
+  div.id = `item-${itemCount}`;
+  div.style.cssText = 'display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:12px; align-items:end; padding:14px 0; border-bottom:1px solid var(--border);';
+  
+  const opts = productos.map(p => 
+    `<option value="${p.id}" data-precio="${p.precio_venta}" data-stock="${p.stock}">${p.nombre} (Stock: ${p.stock}) - L.${p.precio_venta.toFixed(2)}</option>`
+  ).join('');
+  
+  div.innerHTML = `
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Producto</label>
+      <select name="producto_id[]" class="form-control" onchange="actualizarSubtotal(${itemCount})" required>
+        <option value="">— Seleccionar —</option>
+        ${opts}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Cantidad</label>
+      <input type="number" name="cantidad[]" class="form-control mono" min="1" value="1" 
+        oninput="actualizarSubtotal(${itemCount})" required id="cant-${itemCount}">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Subtotal</label>
+      <div class="form-control mono" id="sub-${itemCount}" style="color:var(--accent3); font-weight:600;">L. 0.00</div>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">&nbsp;</label>
+      <button type="button" class="btn btn-danger btn-sm" onclick="eliminarItem(${itemCount})">🗑️</button>
+    </div>
+  `;
+  document.getElementById('itemsContainer').appendChild(div);
+  actualizarTotal();
+}
+
+function actualizarSubtotal(id) {
+  const sel = document.querySelector(`#item-${id} select`);
+  const cant = document.getElementById(`cant-${id}`);
+  const sub = document.getElementById(`sub-${id}`);
+  if (sel.value) {
+    const opt = sel.options[sel.selectedIndex];
+    const precio = parseFloat(opt.getAttribute('data-precio'));
+    const subtotal = precio * parseInt(cant.value || 1);
+    sub.textContent = `L. ${subtotal.toFixed(2)}`;
+  }
+  actualizarTotal();
+}
+
+function eliminarItem(id) {
+  document.getElementById(`item-${id}`).remove();
+  actualizarTotal();
+}
+
+function actualizarTotal() {
+  let total = 0;
+  let count = 0;
+  document.querySelectorAll('[id^="sub-"]').forEach(el => {
+    const val = parseFloat(el.textContent.replace('L. ', '')) || 0;
+    if (val > 0) count++;
+    total += val;
+  });
+  document.getElementById('totalDisplay').textContent = `L. ${total.toFixed(2)}`;
+  document.getElementById('itemCount').textContent = count;
+  document.getElementById('btnRegistrar').disabled = count === 0;
+}
+
+// Agregar primer item automáticamente
+agregarItem();
+</script>
+{% endblock %}
